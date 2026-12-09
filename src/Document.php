@@ -263,22 +263,24 @@ final class Document
 	 */
 	public static function get_by_type( Environment $environment, string $type ): array
 	{
-		if ( empty( $cache = $environment->get_from_document_cache( 'type', $type ) ) )
+		$cache = $environment->get_from_document_cache( 'type', $type );
+
+		if ( empty( self::$constructing[ $type ] ) )
 		{
-			$documents = self::construct( empty( self::$constructing[ $type ] ) ? $environment->database->get_documents_by_type( $type ) : self::$constructing[ $type ], $environment );
-
-			foreach ( $documents as $document )
-			{
-				$environment->save_to_document_cache( 'id', (string) $document->id, $document );
-				$environment->save_to_document_cache( 'type', $document->type->slug, $document );
-			}
-
-			return $documents;
+			$documents = empty( $cache ) ? self::construct( $environment->database->get_documents_by_type( $type ), $environment ) : array();
 		}
 		else
 		{
-			return $cache;
+			$documents = self::construct( self::$constructing[ $type ], $environment );
 		}
+
+		foreach ( $documents as $document )
+		{
+			$environment->save_to_document_cache( 'id', (string) $document->id, $document );
+			$environment->save_to_document_cache( 'type', $document->type->slug, $document, true );
+		}
+
+		return $documents + $cache;
 	}
 
 	/**

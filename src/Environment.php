@@ -242,17 +242,19 @@ class Environment
 
 	/**
 	 * Save a document to the document cache.
-	 * Does not save if the document type is currently being constructed.
+	 * If the document type is currently being constructed, it will only be saved if `$force` is `true`.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.2 Added the `$force` parameter.
 	 *
 	 * @param string $section The section of the cache to add the document to.
 	 * @param string $key Within the section, the key to store the document under.
 	 * @param Document $data The document to be stored.
+	 * @param bool $force Whether to force saving the document in case the document type is currently being constructed. Default false.
 	 */
-	public function save_to_document_cache( string $section, string $key, Document $data )
+	public function save_to_document_cache( string $section, string $key, Document $data, bool $force = false )
 	{
-		if ( !Document::constructing( $data->type ) )
+		if ( !Document::constructing( $data->type ) || $force )
 		{
 			$this->save_to_cache( $this->document_cache, $section, $key, $data, $data->id );
 		}
