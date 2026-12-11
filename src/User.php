@@ -190,7 +190,7 @@ final class User
 
 		foreach ( $rows as $id => $row )
 		{
-			if ( isset( self::$constructing[ (int) $id ] ) )
+			if ( (int) $id === 0 || isset( self::$constructing[ (int) $id ] ) )
 			{
 				continue;
 			}
