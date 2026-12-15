@@ -470,6 +470,25 @@ class Environment
 	}
 
 	/**
+	 * The callback method to determine the depth allowed for a given domain and user.
+	 *
+	 * This method returns the raw value only.
+	 * For the effective depth allowed, use `Domain::depth_allowed`.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param Domain $domain The domain to check.
+	 * @param User $user The user to check.
+	 *
+	 * @return int The raw depth allowed for the given domain and user.
+	 */
+	public function depth_allowed_callback( Domain $domain, User $user ): int
+	{
+		$depth = $domain->depth_allowed;
+		return isset( $depth ) ? (int) $depth : -1;
+	}
+
+	/**
 	 * This method routes the request and echoes the output.
 	 * It always calls `exit`, meaning that any code following a call to this method will not get evaluated.
 	 *

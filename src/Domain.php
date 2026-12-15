@@ -160,7 +160,6 @@ final class Domain
 	 *
 	 * Values of the `$data` array can be accessed by passing the key.
 	 * The `users_can_register` key is special, returning a bool value with a default value of `true`.
-	 * The `depth_allowed` key is special, returning an int value with a default value of -1.
 	 *
 	 * `id`, `name`, `owner`, `origin`, `ancestry` and `data` are reserved words and access their respective fields rather than the `$data` array.
 	 *
@@ -218,11 +217,6 @@ final class Domain
 		if ( 'users_can_register' === $key )
 		{
 			return isset( $this->data[ 'users_can_register' ] ) ? (bool) $this->data[ 'users_can_register' ] : true;
-		}
-
-		if ( 'depth_allowed' === $key )
-		{
-			return isset( $this->data[ 'depth_allowed' ] ) ? (int) $this->data[ 'depth_allowed' ] : -1;
 		}
 
 		return isset( $this->data[ $key ] ) ? $this->data[ $key ] : null;
@@ -450,7 +444,7 @@ final class Domain
 			return 0;
 		}
 
-		$depth_allowed = $this->depth_allowed;
+		$depth_allowed = isset( self::$callback_provider ) ? self::$callback_provider->depth_allowed_callback( $this, $user ) : -1;
 
 		if ( !isset( $this->origin ) )
 		{
