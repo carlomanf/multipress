@@ -76,6 +76,17 @@ final class Domain
 	private $data = array();
 
 	/**
+	 * The environment instance used for providing callbacks.
+	 * Set through the `set_callback_provider` static method.
+	 *
+	 * @access private
+	 *
+	 * @since 1.3.0
+	 * @var Environment|null
+	 */
+	private static $callback_provider = null;
+
+	/**
 	 * Internal utility to prevent cycles in the origin relationship.
 	 * The value is not accessible via any public method.
 	 *
@@ -363,13 +374,52 @@ final class Domain
 	}
 
 	/**
+	 * Sets the current callback provider.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param Environment $environment The environment instance to be used for callbacks.
+	 */
+	public static function set_callback_provider( Environment $environment )
+	{
+		self::$callback_provider = $environment;
+	}
+
+	/**
 	 * The callback method for when this domain needs to return a 404 error.
+	 * Typically called by `Environment` instances.
 	 *
 	 * @since 1.0.0
 	 */
 	public function error_404()
 	{
-		echo 'Not found';
+		if ( isset( self::$callback_provider ) )
+		{
+			self::$callback_provider->error_404_callback( $this );
+		}
+		else
+		{
+			echo $this->error_404_default_html();
+		}
+	}
+
+	/**
+	 * Returns the default HTML to be echoed by the `error_404` method.
+	 * Used when no callback provider is set.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return string The default HTML to display the 404 error.
+	 */
+	public function error_404_default_html(): string
+	{
+		$html  = '<!DOCTYPE html><html><head>';
+		$html .= '<title>Not Found &middot; ' . htmlspecialchars( $this->name ) . '</title>';
+		$html .= '</head><body>';
+		$html .= '<h1>Not Found</h1>';
+		$html .= '</body></html>';
+
+		return $html;
 	}
 
 	/**

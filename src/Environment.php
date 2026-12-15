@@ -146,6 +146,8 @@ class Environment
 	 */
 	public function __construct( Database $database, string $genesis_domain, array $genesis_domain_data = array(), array $genesis_user_data = array() )
 	{
+		Domain::set_callback_provider( $this );
+
 		$this->database = $database;
 		$this->genesis_domain = $genesis_domain;
 		$this->genesis_domain_data = $genesis_domain_data;
@@ -427,13 +429,22 @@ class Environment
 	}
 
 	/**
-	 * The callback method for when the current domain needs to return a 404 error.
+	 * The callback method for when the environment needs to return a 404 error.
+	 * It always calls `exit`, meaning that any code following a call to this method will not get evaluated.
+	 *
+	 * If a current domain is set, its callback method is used.
 	 * If there is no current domain, a default callback is used.
 	 *
 	 * @since 1.0.0
+	 * @since 1.3.0 Now sets the HTTP response code and exits.
 	 */
 	public function error_404()
 	{
+		if ( !headers_sent() )
+		{
+			http_response_code( 404 );
+		}
+
 		if ( isset( $this->current_domain ) )
 		{
 			$this->current_domain->error_404();
@@ -442,6 +453,20 @@ class Environment
 		{
 			echo 'Error 404';
 		}
+
+		exit;
+	}
+
+	/**
+	 * The callback method for when a domain needs to return a 404 error.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param Domain $domain The domain to check.
+	 */
+	public function error_404_callback( Domain $domain )
+	{
+		echo $domain->error_404_default_html();
 	}
 
 	/**
@@ -467,6 +492,5 @@ class Environment
 		}
 
 		$this->error_404();
-		exit;
 	}
 }
