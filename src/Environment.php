@@ -154,7 +154,7 @@ class Environment
 		$this->genesis_user_data = $genesis_user_data;
 		$this->current_domain = Domain::get_by_name( $this, $_SERVER['HTTP_HOST'] );
 
-		if ( isset( $this->current_domain ) && $this->current_domain->users_can_register )
+		if ( isset( $this->current_domain ) && $this->current_domain->users_can_register() )
 		{
 			$this->cookie_database = new Cookie_Database( $this, $_COOKIE );
 			$this->current_user = $this->cookie_database->get_user();
@@ -470,6 +470,20 @@ class Environment
 	}
 
 	/**
+	 * The callback method to determine whether new users can register on a given domain.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param Domain $domain The domain to check.
+	 *
+	 * @return bool Always returns `true`.
+	 */
+	public function users_can_register_callback( Domain $domain ): bool
+	{
+		return true;
+	}
+
+	/**
 	 * The callback method to determine the depth allowed for a given domain and user.
 	 *
 	 * This method returns the raw value only.
@@ -480,12 +494,11 @@ class Environment
 	 * @param Domain $domain The domain to check.
 	 * @param User $user The user to check.
 	 *
-	 * @return int The raw depth allowed for the given domain and user.
+	 * @return int Always returns -1.
 	 */
 	public function depth_allowed_callback( Domain $domain, User $user ): int
 	{
-		$depth = $domain->depth_allowed;
-		return isset( $depth ) ? (int) $depth : -1;
+		return -1;
 	}
 
 	/**

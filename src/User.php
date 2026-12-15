@@ -312,7 +312,7 @@ final class User
 	{
 		return isset( $this->origin ) && (
 			$this->origin->is_editable( $user ) ||
-			$this->is( $user ) && $this->origin->users_can_register
+			$this->is( $user ) && $this->origin->users_can_register()
 		);
 	}
 

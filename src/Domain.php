@@ -159,7 +159,6 @@ final class Domain
 	 * Getter.
 	 *
 	 * Values of the `$data` array can be accessed by passing the key.
-	 * The `users_can_register` key is special, returning a bool value with a default value of `true`.
 	 *
 	 * `id`, `name`, `owner`, `origin`, `ancestry` and `data` are reserved words and access their respective fields rather than the `$data` array.
 	 *
@@ -212,11 +211,6 @@ final class Domain
 		if ( 'data' === $key )
 		{
 			return $this->data;
-		}
-
-		if ( 'users_can_register' === $key )
-		{
-			return isset( $this->data[ 'users_can_register' ] ) ? (bool) $this->data[ 'users_can_register' ] : true;
 		}
 
 		return isset( $this->data[ $key ] ) ? $this->data[ $key ] : null;
@@ -417,20 +411,32 @@ final class Domain
 	}
 
 	/**
+	 * Query the permission to create users originating from this domain.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return bool Whether new users can register on this domain.
+	 */
+	public function users_can_register(): bool
+	{
+		return isset( self::$callback_provider ) ? self::$callback_provider->users_can_register_callback( $this ) : true;
+	}
+
+	/**
 	 * Query a user's permission to create domains originating from this one.
 	 *
 	 * A positive integer N indicates they have the permission to create a chain of N successive domains, each originating from the last.
 	 * Any negative integer indicates there is no restriction for this user.
 	 *
 	 * Users only have the permission to create domains originating from the origin of their origin, or from domains they can edit.
-	 * The `depth_allowed` key in the `$data` array can be used to tighten these restrictions.
+	 * The callback provider's `depth_allowed_callback` method can be used to tighten these restrictions.
 	 * The genesis user is not bound by the restrictions and can create domains originating from any domain.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param User $user The user whose permissions are being queried.
 	 *
-	 * @return Domain|null The domain with the requested name, or `null` if it could not be found.
+	 * @return int The depth of domains the user is allowed to create originating from this domain.
 	 */
 	public function depth_allowed( User $user ): int
 	{
