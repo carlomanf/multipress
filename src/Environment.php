@@ -154,11 +154,54 @@ class Environment
 		$this->genesis_user_data = $genesis_user_data;
 		$this->current_domain = Domain::get_by_name( $this, $_SERVER['HTTP_HOST'] );
 
-		if ( isset( $this->current_domain ) && $this->current_domain->users_can_register() )
+		$this->determine_current_user();
+	}
+
+	/**
+	 * Determines the current user for this environment.
+	 * Sets an anonymous cookie user if the domain allows user registration.
+	 *
+	 * @access protected
+	 *
+	 * @since 1.3.0
+	 */
+	protected function determine_current_user()
+	{
+		if ( !isset( $this->cookie_database ) && isset( $this->current_domain ) && $this->current_domain->users_can_register() )
 		{
 			$this->cookie_database = new Cookie_Database( $this, $_COOKIE );
+		}
+
+		if ( isset( $this->cookie_database ) )
+		{
 			$this->current_user = $this->cookie_database->get_user();
 		}
+	}
+
+	/**
+	 * Sets the current user for this environment.
+	 *
+	 * If there is a current domain, the user must originate from it.
+	 * If not, only the genesis user is accepted.
+	 *
+	 * @access protected
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param User $user The user to set as the current user.
+	 *
+	 * @return bool Whether the user was successfully set as the current user.
+	 */
+	final protected function set_current_user( User $user ): bool
+	{
+		$set = isset( $this->current_domain ) ? $user->id !== 0 && $user->origin->is( $this->current_domain ) : $user->id === 0;
+
+		if ( $set )
+		{
+			$this->current_user = $user;
+		}
+
+		return $set;
 	}
 
 	/**
